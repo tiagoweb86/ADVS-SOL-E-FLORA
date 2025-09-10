@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advertorial Sol e Flora - Geográfico (v1.3 - Correção Carrossel)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; line-height: 1.6; color: #333; background-color: #f9f7f5; }
+        .container { max-width: 800px; margin: 0 auto; background-color: #fff; overflow-x: hidden; }
+        
+        .progress-container {
+            width: 100%;
+            background-color: #f1f1f1;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            height: 8px;
+        }
+        .progress-bar {
+            height: 8px;
+            width: 0%;
+            background: linear-gradient(to right, #f1c40f, #2ecc71);
+        }
+
+        .top-bar { background-color: #A62C2B; color: #fff; text-align: center; padding: 5px; font-size: 0.8em; font-weight: bold; margin-top: 8px; }
+        .main-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background-color: #CC3635; color: #fff; }
+        .main-header .category { font-size: 1.5em; font-weight: 700; }
+        .main-header .fas { font-size: 1.5em; }
+        
+        .disclaimer-top { text-align: center; font-size: 0.8em; color: #888; padding: 15px 20px; border-bottom: 1px solid #eee; }
+        .disclaimer-top b { display: block; margin-bottom: 5px; color: #555; }
+
+        .byline-section { padding: 15px 20px; border-bottom: 1px solid #eee; }
+        .share-info { font-size: 0.9em; color: #555; margin-bottom: 10px; }
+        .share-buttons i { font-size: 1.5em; margin-right: 15px; cursor: pointer; }
+        .fa-facebook-f { color: #3b5998; }
+        .fa-twitter { color: #000; }
+        .fa-linkedin-in { color: #0e76a8; }
+        .fa-whatsapp { color: #25d366; }
+        .author-info { font-size: 0.9em; color: #555; margin-top: 15px; }
+        #current-date-container { font-weight: bold; }
+        .reading-time { font-size: 0.8em; color: #555; font-weight: normal; display: block; margin-top: 4px; }
+
+        .content-body { padding: 0 20px; }
+        h1 { font-size: 2.1rem; font-weight: 900; text-align: left; line-height: 1.3; color: #2c3e50; margin-top: 20px; margin-bottom: 25px; }
+        
+        h2 { font-size: 1.8em; font-weight: 700; text-align: center; color: #8a6d4c; margin-top: 50px; margin-bottom: 25px; }
+        h3 { font-size: 1.4em; font-weight: 700; color: #2c3e50; margin-top: 30px; margin-bottom: 15px; }
+        p, li { font-size: 1.1em; text-align: justify; margin-bottom: 20px; }
+        strong { color: #8a6d4c; }
+        u { text-decoration-color: #8a6d4c; }
+        img { max-width: 100%; height: auto; border-radius: 8px; margin: 20px auto; display: block; }
+        
+        .interactive-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .interactive-hover:hover { transform: scale(1.03); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+
+        .cta-button { display: block; width: 90%; max-width: 500px; margin: 40px auto; padding: 20px; background: linear-gradient(180deg, #2ecc71, #27ae60); color: #fff !important; font-size: 1.4em; font-weight: 700; text-align: center; text-decoration: none; border-radius: 8px; box-shadow: 0 5px 15px rgba(39, 174, 96, 0.5); }
+        
+        .expert-box { background-color: #fdfaf6; border-left: 5px solid #8a6d4c; padding: 20px; margin: 30px 0; display: flex; align-items: center; gap: 25px; }
+        .expert-box img { width: 180px; height: 240px; border-radius: 8px; margin: 0; flex-shrink: 0; object-fit: cover; }
+        
+        /* CSS CORRIGIDO PARA O CARROSSEL */
+        .testimonial-carousel { 
+            position: relative; 
+            margin: 40px auto; 
+            max-width: 350px;
+            width: 90%;
+        }
+        .slides-container { 
+            overflow: hidden; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            display: flex;
+        }
+        .slides-wrapper { 
+            display: flex; 
+            transition: transform 0.5s ease-in-out;
+        }
+        .slide { 
+            min-width: 100%; 
+            flex-shrink: 0;
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        .slide img { 
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            margin: 0; 
+            border-radius: 0; 
+        }
+        .carousel-arrow { 
+            position: absolute; 
+            top: 50%; 
+            transform: translateY(-50%); 
+            background-color: rgba(0, 0, 0, 0.5); 
+            color: white; 
+            border: none; 
+            padding: 10px 15px; 
+            border-radius: 50%; 
+            cursor: pointer; 
+            font-size: 1.5em; 
+            z-index: 10; 
+        }
+        .prev-arrow { left: -25px; }
+        .next-arrow { right: -25px; }
+        .pagination-dots { 
+            text-align: center; 
+            margin-top: 15px; 
+        }
+        .dot { height: 12px; width: 12px; margin: 0 5px; background-color: #bbb; border-radius: 50%; display: inline-block; cursor: pointer; transition: background-color 0.3s ease; }
+        .dot.active { background-color: #8a6d4c; }
+        
+        .final-persuasion-block { background-color: #fdfaf6; padding: 20px; border-radius: 8px; margin: 50px 0; }
+        .final-persuasion-block .benefit-list { list-style: none; padding-left: 0; }
+        .final-persuasion-block .benefit-list li { padding-left: 35px; position: relative; margin-bottom: 15px; }
+        .final-persuasion-block .benefit-list li::before { content: '🛡️'; position: absolute; left: 0; top: 5px; font-size: 1.2em; }
+        .final-persuasion-block .benefit-list li.benefit-2::before { content: '💎'; }
+        .final-persuasion-block .benefit-list li.benefit-3::before { content: '🌸'; }
+        .final-persuasion-block .benefit-list li.benefit-4::before { content: '❤️'; }
+        .final-persuasion-block ul { margin-top: 20px; }
+
+        .offer-box { background-color: #fff9f2; border: 2px dashed #8a6d4c; padding: 20px 30px; text-align: center; margin: 40px 0; }
+        .offer-box h3#offer-title { font-size: 2em; font-weight: 900; color: #CC3635; }
+        .offer-box p { text-align: center; }
+        .price-main { font-size: 3.5em; font-weight: 900; color: #8a6d4c; margin: 10px 0; line-height: 1.1; }
+        .price-main span { font-size: 0.5em; font-weight: 700; vertical-align: middle; }
+        .price-full { font-size: 1.1em; color: #555; }
+        .offer-box .frete-gratis { font-size: 1.4em; font-weight: 700; color: #CC3635; }
+
+        .guarantee-box-final { background-color: #fffaf2; border-radius: 8px; padding: 30px; margin: 40px 0; text-align: center; border: 1px solid #eee; }
+        .guarantee-box-final h2 { color: #8a6d4c; font-size: 2em; margin-top: 0; }
+        .guarantee-box-final img.seal { width: 252px; height: auto; margin: 20px auto; box-shadow: none; }
+        .guarantee-box-final p { text-align: center; max-width: 600px; margin-left: auto; margin-right: auto; }
+        .guarantee-box-final .guarantee-list { list-style: none; padding: 0; margin: 20px auto; max-width: 600px; text-align: left; }
+        .guarantee-box-final .guarantee-list li { padding-left: 30px; position: relative; margin-bottom: 10px; }
+        .guarantee-box-final .guarantee-list li::before { content: '✔'; position: absolute; left: 0; color: #27ae60; font-size: 1.2em; }
+        .guarantee-box-final .sub-icons { display: flex; justify-content: center; gap: 20px; margin-top: 30px; }
+        .guarantee-box-final .sub-icon-item { font-size: 0.9em; color: #555; display: flex; flex-direction: column; align-items: center; }
+        .guarantee-box-final .icon-circle { width: 50px; height: 50px; background-color: #f0f0f0; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.5em; margin-bottom: 8px; }
+
+        .flex-benefits-box { margin: 40px 0; padding: 20px; background-color: #f9f7f5; border-radius: 8px; }
+        .flex-benefits-box h2 { margin-top: 10px; }
+        .benefits-grid { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 15px; margin-top: 20px; }
+        .benefit-item { text-align: center; max-width: 150px; }
+        .benefit-item img { width: 60px; height: 60px; margin: 0 auto 10px auto; box-shadow: none; }
+        .benefit-item p { font-size: 0.9em; font-weight: bold; text-align: center; }
+
+        .credibility-box { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 20px; background-color: #f9f7f5; padding: 25px; border-radius: 8px; text-align: center; }
+        .credibility-item { font-weight: 700; font-size: 0.9em; color: #555; flex-basis: 150px; flex-grow: 1; }
+        .credibility-item img { width: 60px; height: 60px; margin: 0 auto 5px auto; box-shadow: none; }
+
+        .faq-item { margin-bottom: 20px; }
+        .faq-question { font-weight: 700; font-size: 1.2em; }
+        
+        .g1-highlight { transition: color 0.8s ease-in-out, background-size 0.8s ease-in-out; background-image: linear-gradient(to right, rgba(255, 221, 221, 0.9), rgba(255, 221, 221, 0.9)); background-size: 0% 70%; background-repeat: no-repeat; background-position: left 50%; padding: 0 2px; margin: 0 -2px; }
+        .g1-highlight.highlighted { background-size: 100% 70%; color: #000000; font-weight: 700; }
+        
+        footer { text-align: center; padding: 30px 10px; background-color: #f1f1f1; margin-top: 40px; }
+        .footer-seals { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 20px; margin-bottom: 30px; }
+        .footer-seals .seal-block { background-color: #fff; padding: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); font-weight: bold; font-size: 0.9em; display: flex; align-items: center; gap: 5px; }
+        
+        .disclaimer-box { font-size: 0.8em; color: #555; padding: 0 15px; }
+        .disclaimer-box h3 { text-align: center; font-size: 1em; color: #333; margin-bottom: 10px; }
+        .disclaimer-box p { text-align: center; font-size: 0.9em; padding: 0 10px; }
+        .footer-final-disclaimer { font-size: 0.8em; color: #777; margin-top: 20px; padding: 0 15px; }
+        .footer-final-disclaimer b { display: block; margin-bottom: 5px; text-align: center; }
+        .footer-final-disclaimer p { text-align: center; font-size: 1em; }
+        
+        .footer-links { margin: 20px 0; text-align: center; }
+        .footer-links a { color: #555; text-decoration: none; margin: 0 10px; font-size: 0.9em; }
+        .footer-links a:hover { text-decoration: underline; }
+        .copyright { font-size: 0.8em; color: #777; text-align: center; }
+        .copyright p { text-align: center; }
+        
+        @media (max-width: 600px) {
+            .main-header .category { font-size: 1.2em; }
+            h1 { font-size: 1.8em; }
+            .expert-box { flex-direction: column; text-align: center; }
+            .carousel-arrow { left: 5px; right: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="container">
+        <div class="top-bar">PORTAL DE NOTÍCIAS - BR OFICIAL 🇧🇷</div>
+        <header class="main-header">
+            <i class="fas fa-bars"></i>
+            <span class="category">BELEZA & INOVAÇÃO</span>
+            <i class="fas fa-search"></i>
+        </header>
+        <div class="disclaimer-top">
+            <b>Aviso Publicitário</b>
+            <span>Os resultados obtidos com este produto podem diferir entre os indivíduos. É importante seguir as orientações e, em caso de dúvidas, buscar aconselhamento profissional.</span>
+        </div>
+        
+        <div class="byline-section">
+            <div class="share-info">
+                * de 16.145 MIL COMPARTILHAMENTOS 👍
+            </div>
+            <div class="share-buttons">
+                <i class="fab fa-facebook-f"></i>
+                <i class="fab fa-twitter"></i>
+                <i class="fab fa-linkedin-in"></i>
+                <i class="fab fa-whatsapp"></i>
+            </div>
+            <div class="author-info">
+                Por Claude Nativelle<br>
+                <span id="current-date-container">Publicado em: </span><br>
+                <span class="reading-time">Tempo de Leitura: 4 minutos 📖</span>
+            </div>
+        </div>
+
+        <div class="content-body">
+            <header>
+                <h1>O "Efeito Cacto": farmacêutica brasileira descobre como uma planta do deserto transferiu seu poder de fixação para um perfume.</h1>
+                <p><strong><u>A resposta para uma fixação que dura 12 horas não estava em um laboratório europeu, mas sim na planta mais resistente do Sertão.</u></strong> 🌵</p>
+            </header>
+
+            <main>
+                <section>
+                    <p>Você borrifa um perfume pela manhã, sentindo a confiança que uma boa fragrância traz. Mas, poucas horas depois, parece que ela te abandonou. Aquele cheiro que te representava se foi, e com ele, um pouco da sua presença.</p>
+                    <p>Cansada de culpar a própria pele, você talvez tenha pensado: "preciso de um perfume importado, mais caro, mais forte".</p>
+                    <p>E se a resposta não estiver na força, mas na <strong class="g1-highlight"><u>origem</u></strong>? E se a fixação que você procura não estiver em um frasco de grife, mas sim na <span class="g1-highlight">memória afetiva de uma terra</span>, no DNA de um lugar que sabe, como nenhum outro, o que é resistir ao tempo?</p>
+                    
+                    <img src="https://i.imgur.com/JHcahpm.jpeg" alt="A alma da fazenda Sol e Flora, mostrando a beleza da Caatinga." class="interactive-hover">
+                </section>
+
+                <section>
+                    <h2>O Cheiro que Nasce da Terra</h2>
+                    <div class="expert-box">
+                        <img src="https://placehold.co/180x240/EFEFEF/333333?text=Foto+de+Mirele" alt="Foto profissional de Mirele Soares, Farmacêutica e fundadora da Sol e Flora." class="interactive-hover">
+                        <div>
+                            <p>"Minha avó dizia que a nossa terra tem memória", conta <span class="g1-highlight"><strong>Mirele Soares, a farmacêutica fundadora da Sol e Flora.</strong></span> "Ela falava do cheiro das plantas depois da chuva, uma fragrância que ficava no ar por dias. Eu cresci obcecada por entender como aquele perfume, nascido do solo mais seco do Brasil, podia ser tão absurdamente resistente."</p>
+                        </div>
+                    </div>
+                    <p>Essa memória afetiva, o "cheiro no cangote" que sua avó tanto valorizava, se tornou a missão de Mirele. Ela uniu a paixão pela fazenda da família, no coração da Caatinga, ao seu rigor científico de farmacêutica.</p>
+                    <p>Ela descobriu que a resiliência daquelas plantas não era mágica, era ciência. Para sobreviver, elas desenvolveram uma capacidade única de reter cada gota de umidade. Foi essa "lógica da terra" que deu origem à <strong class="g1-highlight"><u>Tecnologia Bio-Fixadora do Sertão®</u></strong>, um composto que ensina a pele a se comportar como o solo da Caatinga: <span class="g1-highlight">segurando a essência e a liberando lentamente</span>, mesmo no calor do dia a dia.</p>
+                </section>
+
+                <section>
+                    <h3 style="text-align: center;">Teste Comprova: A Terra vs. O Mundo</h3>
+                    <p>Em um teste cego, comparamos um perfume com a nossa fórmula nascida na fazenda contra um famoso perfume francês de base sintética.</p>
+                    <p>O resultado? Após 6 horas de uso em clima quente, a percepção de aroma do perfume Sol e Flora foi <strong class="g1-highlight"><u>até 2x superior</u></strong>, mantendo-se presente e agradável na pele por <strong class="g1-highlight"><u>até 12 horas</u></strong>. ⏰</p>
+                    <p>A conclusão é simples: a sabedoria da nossa terra é mais poderosa que um laboratório de grife.</p>
+                    <a href="#oferta" class="cta-button interactive-hover">QUERO O CHEIRO DO BRASIL NA MINHA PELE</a>
+                </section>
+                
+                <section>
+                    <h2>Veja as mensagens de quem já usou e aprovou</h2>
+                    <div class="testimonial-carousel">
+                        <div class="slides-container">
+                            <div class="slides-wrapper">
+                                <div class="slide"><img src="https://i.imgur.com/TRteBXV.jpeg" alt="Depoimento de cliente satisfeita sobre o perfume Sol e Flora"></div>
+                                <div class="slide"><img src="https://placehold.co/400x800/E7F5D9/000000?text=ESPAÇO+PARA+DEPOIMENTOS+WHATSAPP+02" alt="Depoimento 2"></div>
+                                <div class="slide"><img src="https://placehold.co/400x800/E7F5D9/000000?text=ESPAÇO+PARA+DEPOIMENTOS+WHATSAPP+03" alt="Depoimento 3"></div>
+                            </div>
+                        </div>
+                        <button class="carousel-arrow prev-arrow"><i class="fas fa-chevron-left"></i></button>
+                        <button class="carousel-arrow next-arrow"><i class="fas fa-chevron-right"></i></button>
+                        <div class="pagination-dots"></div>
+                    </div>
+                </section>
+                
+                <section class="final-persuasion-block interactive-hover">
+                    <h2>Quanto custa ter a alma do Sertão na sua pele?</h2>
+                    <p>Para o lançamento, a Sol e Flora decidiu oferecer um <span class="g1-highlight"><strong>convite especial à preço de custo</strong></span>, exclusivamente para as leitoras que estão descobrindo a nossa história.</p>
+                    <p>Por isso, você <strong>não pagará R$ 700,00</strong> como muitos perfumes de grife francesa te cobram por aí… Nem mesmo a metade disso…</p>
+                    <p><span class="g1-highlight">A potência da Sol e Flora pode ser sua a partir de <strong>apenas R$ 3,33 por dia</strong> (considerando que um frasco te perfuma por mais de 60 dias) ou em <strong>6x de R$ 33,32</strong>.</span></p>
+                    <p>Não… você não leu errado. <strong>MENOS QUE UM CAFÉZINHO</strong> por dia para ter uma fragrância que te acompanha do amanhecer ao anoitecer! ✨</p>
+                    
+                    <h3>Será que vai fixar na <em>minha</em> pele?</h3>
+                    <p>O segredo não está em um "truque", mas na união de 3 pilares: a **Tecnologia Bio-Fixadora do Sertão®**, a **flora exclusiva de uma terra resiliente** e um **processo de maceração artesanal de mais de 30 dias**.</p>
+                    <p>Esta fórmula, que levou 2 anos de pesquisa para ser aperfeiçoada, <span class="g1-highlight">cria uma sintonia entre o perfume e a sua pele, garantindo uma fixação <strong>até 2x mais eficaz</strong> do que fórmulas sintéticas importadas.</span></p>
+                    
+                    <h3>Resultados que Você Vai Sentir na Pele (e os Outros Vão Notar):</h3>
+                    <ul class="benefit-list">
+                        <li class="benefit-4"><strong>Mais que um Perfume, Uma História:</strong> A <span class="g1-highlight">inspiração na fazenda e na memória afetiva do "cheiro no cangote" cria uma experiência sensorial com alma, que conecta você à força da terra.</span></li>
+                        <li class="benefit-1"><strong>Fixação que Honra a Origem:</strong> Nossa <strong>Tecnologia Bio-Fixadora do Sertão®</strong> cria uma "biopelícula" que segura a essência, garantindo uma performance de até 12 horas, resistente como a flora da Caatinga.</li>
+                        <li class="benefit-2"><strong>Adeus ao "Cheiro de Álcool":</strong> O processo de <strong>maceração superior a 30 dias</strong> permite que as notas da fragrância "amadureçam", resultando em um perfume rico, que conta a história do seu terroir.</li>
+                        <li class="benefit-3"><strong>Aroma que Floresce na Pele:</strong> <span class="g1-highlight">Isso significa que o seu perfume não "desaparece" no calor; ele evolui, revelando as camadas e nuances da paisagem que o inspirou.</span></li>
+                    </ul>
+                </section>
+
+                <section id="oferta" class="offer-box">
+                    <h3 id="offer-title">Oferta Especial de Lançamento</h3>
+                    <p>(Válida por Tempo Limitado)</p>
+                    
+                    <p class="price-main"><span>6x de</span> R$ 33,32 <span>sem juros</span></p>
+                    <p class="price-full">ou R$ 199,90 à vista</p>
+                    
+                    <p class="frete-gratis"><strong><u>FRETE GRÁTIS PARA TODO O BRASIL</u></strong></p>
+                    <p>Isso mesmo. Você recebe na sua casa, sem custo de envio, a alma da perfumaria brasileira. 🚚</p>
+                    
+                    <img src="https://i.imgur.com/DkIVUuJ.jpeg" alt="Foto do frasco do perfume Sol e Flora em um contexto geográfico, como sobre uma rocha ou com a paisagem da fazenda ao fundo." class="interactive-hover">
+                    
+                    <a href="#" class="cta-button interactive-hover">SIM, QUERO MEU PERFUME COM FRETE GRÁTIS!</a>
+                </section>
+                
+                <section class="flex-benefits-box">
+                    <h2>Decidimos flexibilizar para os nossos clientes!</h2>
+                    <p style="text-align: center;">Comprando hoje o seu Sol & Flora, você garante as seguintes condições:</p>
+                    <div class="benefits-grid">
+                        <div class="benefit-item">
+                            <img src="https://placehold.co/60x60/FFFFFF/333333?text=Cartão" alt="Ícone Cartão de Crédito" class="interactive-hover">
+                            <p>Parcelamento em até 6x Sem Juros</p>
+                        </div>
+                        <div class="benefit-item">
+                            <img src="https://placehold.co/60x60/FFFFFF/333333?text=PIX" alt="Ícone PIX" class="interactive-hover">
+                            <p>Aprovação Imediata</p>
+                        </div>
+                        <div class="benefit-item">
+                            <img src="https://placehold.co/60x60/FFFFFF/333333?text=Envio" alt="Ícone Envio Rápido" class="interactive-hover">
+                            <p>Envio Rápido em até 24h úteis</p>
+                        </div>
+                        <div class="benefit-item">
+                            <img src="https://placehold.co/60x60/FFFFFF/333333?text=Frete" alt="Ícone Frete Grátis" class="interactive-hover">
+                            <p>Frete Grátis e Seguro para Todo o Brasil</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="credibility-box">
+                    <div class="credibility-item interactive-hover">
+                        <img src="https://placehold.co/100x100/FFFFFF/333333?text=ANVISA" alt="Selo ANVISA">
+                        <span>Processo Nº XXXXXXX</span>
+                    </div>
+                    <div class="credibility-item interactive-hover">
+                        <img src="https://placehold.co/100x100/FFFFFF/333333?text=Compra+Segura" alt="Selo Compra Segura">
+                        <span>Ambiente Criptografado</span>
+                    </div>
+                    <div class="credibility-item interactive-hover">
+                         <img src="https://placehold.co/100x100/FFFFFF/333333?text=Entrega" alt="Selo Entrega Garantida">
+                        <span>Entrega em Todo o Brasil</span>
+                    </div>
+                     <div class="credibility-item interactive-hover">
+                         <img src="https://placehold.co/100x100/FFFFFF/333333?text=Verificado" alt="Selo Empresa Verificada">
+                        <span>CNPJ: XX.XXX.XXX/0001-XX</span>
+                    </div>
+                </section>
+                
+                <section class="guarantee-box-final">
+                    <h2>Satisfação garantida ou seu dinheiro de volta</h2>
+                    <img src="https://i.imgur.com/93urmx4.png" alt="Selo de Garantia 7 Dias" class="seal interactive-hover">
+                    <h3>E se eu não me conectar com a fragrância?</h3>
+                    <p><strong>Se dentro de 7 dias de teste, você…</strong></p>
+                    <ul class="guarantee-list">
+                        <li>Sentir que a fixação não durou o dia todo na sua pele...</li>
+                        <li>Não receber elogios ou perguntas do tipo "que perfume delicioso é esse?"...</li>
+                        <li>Achar que a fragrância não contou uma boa história na sua pele...</li>
+                        <li>Ou se você não gostar de qualquer outra coisa (literalmente qualquer coisa)…</li>
+                    </ul>
+                    <p>...você receberá um <strong>PIX com 100% do valor investido</strong>, sem perguntas e sem questionamentos.</p>
+                    <a href="#" class="cta-button interactive-hover" style="width: 80%; max-width: 400px; font-size: 1.2em; padding: 15px; margin-top: 25px; margin-bottom: 25px;">QUERO COMPRAR COM GARANTIA</a>
+                    <div class="sub-icons">
+                        <div class="sub-icon-item interactive-hover"> 
+                            <div class="icon-circle">🛡️</div> Compra Segura
+                        </div>
+                        <div class="sub-icon-item interactive-hover"> 
+                            <div class="icon-circle">😊</div> Satisfação Garantida
+                        </div>
+                        <div class="sub-icon-item interactive-hover"> 
+                            <div class="icon-circle">🤫</div> Privacidade Protegida
+                        </div>
+                    </div>
+                </section>
+                
+                <section class="faq-section">
+                    <h2>Perguntas Frequentes (FAQ)</h2>
+                    <div class="faq-item">
+                        <p class="faq-question">O perfume vai chegar mesmo? Qual o prazo de entrega?</p>
+                        <p>Sim! <span class="g1-highlight"><strong>Nossa Garantia Incondicional de 7 Dias te protege</strong></span>. Nossa entrega é expressa. O prazo médio é de <strong>apenas 3 dias úteis</strong>. Você receberá um código de rastreio para acompanhar seu pedido.</p>
+                    </div>
+                    <div class="faq-item">
+                        <p class="faq-question">A compra no site é segura?</p>
+                        <p>Totalmente. Nosso site possui certificado de segurança SSL e usamos a maior plataforma de pagamentos do Brasil, garantindo a proteção dos seus dados.</p>
+                    </div>
+                    <div class="faq-item">
+                        <p class="faq-question">Qual é o cheiro do perfume? E se eu não gostar?</p>
+                        <p>Nossa coleção é inspirada nos aromas da nossa terra, em notas florais e frutadas da flora da Caatinga. São fragrâncias elegantes e com muita personalidade. Mas, caso não se adapte, não se preocupe! Nossa Garantia Incondicional de 7 Dias te protege. Se não amar o cheiro, basta acionar a garantia para ter seu dinheiro de volta.</p>
+                    </div>
+                    <div class="faq-item">
+                        <p class="faq-question">Por que eu nunca ouvi falar da Sol e Flora antes?</p>
+                        <p>Porque somos uma marca nova, que está começando agora uma revolução silenciosa. <span class="g1-highlight"><strong>Preferimos investir na nossa terra e na qualidade do produto do que em marketing milionário</strong></span>. Você está tendo a chance de conhecer antes de todo mundo. 😉</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+        
+        <footer>
+            <div class="container">
+                <div class="footer-seals">
+                    <div class="seal-block interactive-hover">🛡️<span> Compra Segura</span></div>
+                    <div class="seal-block interactive-hover">🚚<span> Entrega Garantida</span></div>
+                    <div class="seal-block interactive-hover">✅<span> Selo ANVISA</span></div>
+                </div>
+                <div class="disclaimer-box">
+                    <h3>AVISO IMPORTANTE</h3>
+                    <p>Este produto não se destina a diagnosticar, tratar, curar ou prevenir qualquer doença. Os resultados de fixação podem variar de pessoa para pessoa dependendo de fatores como tipo de pele, clima e transpiração. As informações fornecidas nesta página são apenas para fins informativos. As imagens e depoimentos apresentados são meramente ilustrativos.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#">Políticas de Privacidade</a> | 
+                    <a href="#">Termos de Uso</a> | 
+                    <a href="#">Contato</a>
+                </div>
+                <div class="copyright">
+                    <p><strong>Sol e Flora Cosméticos LTDA</strong><br>
+                    CNPJ: XX.XXX.XXX/0001-XX<br>
+                    Endreço: [Endereço da Empresa], Natal - RN</p>
+                    <p>© 2025 Sol e Flora. Todos os direitos reservados.</p>
+                </div>
+                <div class="footer-final-disclaimer">
+                    <b>AVISO DE RESULTADOS:</b>
+                    <p>Esta página é uma propaganda e não uma notícia. As informações e opiniões expressas aqui não representam necessariamente as políticas ou posições da empresa. Quaisquer alegações ou exemplos foram fornecidos por indivíduos e não foram independentemente verificados.</p>
+                </div>
+            </div>
+        </footer>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const dateElement = document.getElementById('current-date-container');
+                if(dateElement){
+                    const now = new Date();
+                    const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+                    const formattedDate = now.toLocaleDateString('pt-BR', options);
+                    dateElement.innerHTML = `Publicado em: ${formattedDate}`;
+                }
+
+                const offerTitle = document.getElementById('offer-title');
+                if(offerTitle){
+                    const text = offerTitle.innerText;
+                    offerTitle.innerHTML = '';
+                    text.split('').forEach(char => {
+                        const span = document.createElement('span');
+                        span.style.transition = `transform 0.5s ease`;
+                        span.style.transitionDelay = `${Math.random() * 0.5}s`;
+                        span.textContent = char === ' ' ? '\u00A0' : char;
+                        offerTitle.appendChild(span);
+                    });
+                }
+
+                const g1Observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('highlighted');
+                            g1Observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.8 }); 
+
+                document.querySelectorAll('.g1-highlight').forEach(el => {
+                    g1Observer.observe(el);
+                });
+
+                const carousel = document.querySelector('.testimonial-carousel');
+                if(carousel){
+                    const slidesWrapper = carousel.querySelector('.slides-wrapper');
+                    const slides = carousel.querySelectorAll('.slide');
+                    const prevArrow = carousel.querySelector('.prev-arrow');
+                    const nextArrow = carousel.querySelector('.next-arrow');
+                    const dotsContainer = carousel.querySelector('.pagination-dots');
+                    let currentIndex = 0;
+                    
+                    if (slides.length > 0) {
+                        slides.forEach((_, i) => {
+                            const dot = document.createElement('span');
+                            dot.classList.add('dot');
+                            if (i === 0) dot.classList.add('active');
+                            dot.addEventListener('click', () => goToSlide(i));
+                            dotsContainer.appendChild(dot);
+                        });
+
+                        const dots = carousel.querySelectorAll('.dot');
+
+                        function updateDots(index) {
+                            dots.forEach(dot => dot.classList.remove('active'));
+                            dots[index].classList.add('active');
+                        }
+
+                        function goToSlide(index) {
+                            if (slidesWrapper) {
+                                slidesWrapper.style.transform = `translateX(-${index * 100}%)`;
+                            }
+                            updateDots(index);
+                            currentIndex = index;
+                        }
+
+                        prevArrow.addEventListener('click', () => {
+                            const newIndex = currentIndex === 0 ? slides.length - 1 : currentIndex - 1;
+                            goToSlide(newIndex);
+                        });
+
+                        nextArrow.addEventListener('click', () => {
+                            const newIndex = currentIndex === slides.length - 1 ? 0 : currentIndex + 1;
+                            goToSlide(newIndex);
+                        });
+                        
+                        goToSlide(0);
+                    }
+                }
+                
+                window.onscroll = function() {updateProgressBar()};
+                function updateProgressBar() {
+                    var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                    var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    var scrolled = (winScroll / height) * 100;
+                    var progressBar = document.getElementById("progressBar");
+                    if (progressBar) {
+                        progressBar.style.width = scrolled + "%";
+                    }
+                }
+            });
+        </script>
+    </div>
+
+</body>
+</html>
